@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchurl,
+  bash,
   dpkg,
   autoPatchelfHook,
   makeWrapper,
@@ -105,7 +106,14 @@ stdenv.mkDerivation {
     chmod 0755 "$out/libexec/workbuddy/chrome-sandbox"
 
     makeWrapper "$out/libexec/workbuddy/workbuddy" "$out/bin/workbuddy" \
-      --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}"
+      --set SHELL "${lib.getExe bash}" \
+      --set CODEBUDDY_CODE_SHELL bash \
+      --prefix PATH : "${
+        lib.makeBinPath [
+          bash
+          xdg-utils
+        ]
+      }"
     substituteInPlace "$out/share/applications/workbuddy.desktop" \
       --replace-fail /opt/WorkBuddy/workbuddy "$out/bin/workbuddy"
 

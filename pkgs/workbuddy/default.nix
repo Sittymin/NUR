@@ -114,6 +114,13 @@ stdenv.mkDerivation {
           xdg-utils
         ]
       }"
+
+    resources="$out/libexec/workbuddy/resources"
+    makeWrapper "$resources/runtime/node/bin/node" "$out/bin/workbuddy-cli" \
+      --set CODEBUDDY_FORCE_LITE_WB_BUNDLE 1 \
+      --prefix PATH : "$resources/runtime/node/bin:${lib.makeBinPath [ xdg-utils ]}" \
+      --add-flags "$resources/app.asar.unpacked/cli/bin/codebuddy"
+
     substituteInPlace "$out/share/applications/workbuddy.desktop" \
       --replace-fail /opt/WorkBuddy/workbuddy "$out/bin/workbuddy"
 
